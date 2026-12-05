@@ -57,10 +57,19 @@ class BangumiClient {
   }) async {
     final uri = Uri.parse(url);
     final route = _route(uri, requiresAuth);
+    // 无镜像凭据时，只有搜索接口改走免签名镜像；其他接口保持原样，
+    // 否则 api.bgmapi.com 对 /p1/calendar 返回假 200，每日放送会被清空。
+    final bool unsignedSearch = route == BangumiAcceleration.mirror &&
+        !hasBangumiMirrorCredentials &&
+        method == 'POST' &&
+        uri.path == '/v0/search/subjects';
+    final String mirrorBase = unsignedSearch
+        ? ApiEndpoints.bangumiUnsignedMirrorDomain
+        : ApiEndpoints.bangumiMirrorDomain;
     try {
       final response = await DioFactory.bangumiDio.request(
         route == BangumiAcceleration.mirror
-            ? ApiEndpoints.bangumiMirrorDomain +
+            ? mirrorBase +
                   uri.path +
                   (uri.hasQuery ? '?${uri.query}' : '')
             : url,
@@ -113,7 +122,9 @@ class BangumiClient {
     if ((requiresAuth || bangumiSyncEnable) && token.isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';
     }
+    // 没有凭据就不要发空的 X-AppId 和无效签名，否则签名镜像会 401。
     if (route == BangumiAcceleration.mirror &&
+        hasBangumiMirrorCredentials &&
         _isProtectedMirrorPath(method, path)) {
       final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
       final body = data == null ? '' : jsonEncode(data);
