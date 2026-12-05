@@ -24,8 +24,8 @@ jobs:
         uses: subosito/flutter-action@v2
         id: flutter-action
         with:
-          channel: stable
-          flutter-version-file: pubspec.yaml
+          channel: master
+          flutter-version: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
 
       - name: Install native build tools
         run: |
