@@ -34,6 +34,9 @@ class ApiEndpoints {
   /// Bangumi 镜像测试后端
   static const String bangumiMirrorDomain = 'https://api.kazumi.fyi';
 
+  /// 免签名镜像：自用构建没有 KAZUMI_APPID/KEY 时仅搜索接口走这里
+  static const String bangumiUnsignedMirrorDomain = 'https://api.bgmapi.com';
+
   /// Kazumi 镜像后端应用更新
   static const String latestAppMirror =
       '$bangumiMirrorDomain/kazumi/v1/app/latest';
